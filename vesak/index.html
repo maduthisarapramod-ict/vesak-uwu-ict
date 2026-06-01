@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>නමුණුකුල වෙසක් සඳ - Rotating Vesak Lantern</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #0d0214;
+            color: #fff;
+            overflow-x: hidden;
+            scroll-behavior: auto !important;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* 🌸 Welcome Screen Overlay */
+        .welcome-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #240046 0%, #0d0214 100%);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .welcome-box {
+            background: rgba(13, 2, 20, 0.85);
+            padding: 40px 60px;
+            border-radius: 20px;
+            border: 3px solid #ffcc00;
+            box-shadow: 0 0 40px #ff0055, inset 0 0 20px rgba(255, 204, 0, 0.3);
+            animation: pulseWelcome 2s infinite ease-in-out;
+        }
+
+        .welcome-text {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ffcc00;
+            text-shadow: 0 0 15px #ffcc00, 0 0 30px #ff0055;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .tap-instruction {
+            font-size: 1.1rem;
+            color: #00ffff;
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.5);
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        @keyframes pulseWelcome {
+            0% { transform: scale(1); box-shadow: 0 0 30px #ff0055; }
+            50% { transform: scale(1.02); box-shadow: 0 0 50px #ffcc00; }
+            100% { transform: scale(1); box-shadow: 0 0 30px #ff0055; }
+        }
+
+        /* Background Video */
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .video-background video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(5px) brightness(40%);
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 25px 20px;
+            background: rgba(13, 2, 20, 0.85);
+            backdrop-filter: blur(8px);
+            border-bottom: 3px solid #ff0055;
+            box-shadow: 0 0 25px rgba(255, 0, 85, 0.5);
+            position: relative;
+        }
+
+        .header-title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .title-box {
+            text-align: center;
+        }
+
+        .main-sin-title {
+            font-size: 2.8rem;
+            color: #ffcc00;
+            text-shadow: 0 0 15px #ffcc00, 0 0 30px #ff0055;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .sub-eng-title {
+            font-size: 1.1rem;
+            color: #00ffff;
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .lantern-mesh {
+            width: 35px;
+            height: 35px;
+            background: #ffcc00;
+            transform: rotate(45deg);
+            animation: vesakGlow 1.5s infinite alternate ease-in-out;
+            box-shadow: 0 0 20px #ffcc00;
+            position: relative;
+        }
+
+        .lantern-mesh::before {
+            content: '';
+            position: absolute;
+            width: 21px;
+            height: 21px;
+            background: #ff0055;
+            top: 7px;
+            left: 7px;
+        }
+
+        @keyframes vesakGlow {
+            0% { transform: rotate(45deg) scale(0.9); box-shadow: 0 0 10px #ff0055; }
+            100% { transform: rotate(45deg) scale(1.1); box-shadow: 0 0 30px #ffcc00; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 25px;
+            background: rgba(20, 5, 30, 0.9);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 35px;
+            align-items: flex-start;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        /* Video Showcase Box */
+        .kuduwa-video-box {
+            flex: 1;
+            min-width: 320px;
+            background: rgba(0,0,0,0.5);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 204, 0, 0.2);
+            text-align: center;
+        }
+
+        .main-kuduwa-video {
+            width: 100%;
+            max-height: 650px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 10px;
+            border: 2px solid #ffcc00;
+            box-shadow: 0 0 40px rgba(255, 204, 0, 0.6);
+            object-fit: contain;
+            pointer-events: none; /* වීඩියෝව ක්ලික් කර නැවැත්වීම මුළුමනින්ම වළක්වා ඇත */
+        }
+
+        /* Description Container */
+        .wistara-box {
+            flex: 1.3;
+            min-width: 350px;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 35px;
+            border-radius: 12px;
+            border-left: 5px solid #ff0055;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+
+        .lang-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+
+        .tab-btn {
+            background: #3c096c;
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: #ffcc00;
+            color: #000;
+            box-shadow: 0 0 15px rgba(255, 204, 0, 0.4);
+        }
+
+        .tab-btn:hover {
+            background: #9d4edd;
+            color: #fff;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .wistara-box h2 {
+            color: #ffcc00;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            text-shadow: 0 0 10px rgba(255,204,0,0.2);
+            border-bottom: 1px dashed rgba(255,255,255,0.2);
+            padding-bottom: 8px;
+        }
+
+        .wistara-box h3 {
+            color: #00ffff;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+        }
+
+        .wistara-box p {
+            line-height: 1.8;
+            font-size: 1.1rem;
+            color: #e0e0e0;
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+
+        .wistara-box ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .wistara-box li {
+            line-height: 1.8;
+            font-size: 1.1rem;
+            color: #e0e0e0;
+            margin-bottom: 8px;
+        }
+
+        /* Review Section */
+        .review-section {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .review-form input, .review-form textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid #9d4edd;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .review-form button {
+            background: #ff0055;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+
+        .review-form button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        .comments-list {
+            margin-top: 20px;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .comment-card {
+            background: rgba(255,255,255,0.05);
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ffcc00;
+        }
+
+        .comment-card h5 { color: #00ffff; margin-bottom: 3px; }
+
+        footer { text-align: center; padding: 30px 20px; margin-top: 30px; background: rgba(13, 2, 20, 0.9); }
+    </style>
+</head>
+<body>
+
+    <div id="welcome-screen" class="welcome-overlay" onclick="enterWebsiteAndPlayMusic()">
+        <div class="welcome-box">
+            <div class="welcome-text">
+                ආයුබෝවන්<br>
+                Welcome<br>
+                வரவேற்பு
+            </div>
+            <div class="tap-instruction">👇 Touch to Enter Website 👇</div>
+        </div>
+    </div>
+
+    <div class="video-background">
+        <video autoplay muted loop playsinline id="bg-video">
+            <source src="WhatsApp Video 2026-05-31 at 15.11.20.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="sakala-sathama-bodu-bathiyen-karaoke.mp3" type="audio/mpeg">
+    </audio>
+
+    <header>
+        <div class="header-title-container">
+            <div class="lantern-mesh"></div>
+            <div class="title-box">
+                <div class="main-sin-title">නමුණුකුල වෙසක් සඳ</div>
+                <div class="sub-eng-title">Rotating Vesak Lantern - Information and Communication Technology</div>
+            </div>
+            <div class="lantern-mesh"></div>
+        </div>
+    </header>
+
+    <div class="container">
+         
+        <div class="main-layout">
+            
+            <div class="kuduwa-video-box">
+                <video id="main-lantern-video" class="main-kuduwa-video" autoplay muted loop playsinline>
+                    <source src="WhatsApp Video 2026-05-31 at 16.15.21.mp4" type="video/mp4">
+                </video>
+                <p style="margin-top: 15px; color: #ffcc00; font-size: 0.95rem; font-style: italic;">Namunukula Vesak Sada Lantern Showcase</p>
+            </div>
+
+            <div class="wistara-box">
+                
+                <div class="lang-tabs">
+                    <button class="tab-btn active" onclick="changeLang('si')">සිංහල</button>
+                    <button class="tab-btn" onclick="changeLang('en')">English</button>
+                    <button class="tab-btn" onclick="changeLang('ta')">தமிழ்</button>
+                </div>
+
+                <div id="lang-si" class="content-section active">
+                    <h2>1. මූලික සංකල්පය: නෙළුම</h2>
+                    <p>මෙම කූඩුවේ ප්‍රධානම කොටස වෙන්නේ පිපී ඇති විශාල නෙළුම් මලක්. බුදු දහමේ නෙළුම් මල ඉතාමත් විශේෂ සංකේතයක්. එයින් අදහස් කරන්නේ:</p>
+                    <ul>
+                        <li>මඩේ ඉපදුණත්, මඩ නොගෑවී ජලයෙන් ඉහළට පැමිණ පිපෙන ආකාරය.</li>
+                        <li>එසේම, බුදුන් වහන්සේත් මේ ලෝකය තුළ ඉපිද, මෙහි ඇති දුක්, කරදර, සහ කෙලෙස්වලින් මිදී, උත්තරීතර තත්ත්වයට පත් වූ ආකාරය එයින් පෙන්වනවා.</li>
+                    </ul>
+
+                    <h2>2. කූඩුවේ ව්‍යුහය හරහා ජීවිතයේ අවස්ථා</h2>
+                    
+                    <h3>• පහළ කොටස:</h3>
+                    <p>මෙම කොටස නෙළුම් මලේ පත්‍ර සහ අංකුර වගේ පෙනෙනවා. මෙයින් බුදුන් වහන්සේගේ ගිහි ජීවිතය, එනම් සිද්ධාර්ථ කුමාරයා ලෙස ගත කළ තාරුණ්‍යය, ලෝකයට ඇති සම්බන්ධය සහ මූලික හැදෑරීම් පෙන්වන්න පුළුවන්. 'පළමු පියවර' ලෙස මෙහි ඇති අංකුර සංකේතවත් කළ හැකියි.</p>
+                    
+                    <h3>• මැද කොටස (විශාල නෙළුම් මල සහ බුද්ධ රූපය):</h3>
+                    <p>මෙය කූඩුවේ ප්‍රධානම කොටස. පිපුණු රතු පාට නෙළුම් මලක් ලෙස පෙනෙන මෙය, බුදුන් වහන්සේගේ බුද්ධත්වය සහ උන්වහන්සේගේ දේශනය පෙන්වනවා.</p>
+                    <p>බුදු රූපය, බුද්ධත්වයට පත් වූ පසු ලෝකයට ආලෝකය ලබා දෙන බුද්ධ ඥානය සංකේතවත් කරනවා. පිපී ඇති පෙති, බුදුන් වහන්සේ ලොවට විවර කළ දහම (ධර්මය) සහ එහි ඇති ගැඹුරු අවබෝධය පෙන්නුම් කරනවා.</p>
+                    
+                    <h3>• ඉහළ කොටස (කුඩය වැනි කොටස):</h3>
+                    <p>මෙය බුදුන් වහන්සේගේ පිරිනිවන් පෑම (නිර්වාණය) සහ උන්වහන්සේගේ දේශනයෙන් පසු ලෝකයට ලැබුණු ශාන්තිය, අමරණීයත්වය පෙන්නුම් කරනවා. එයින් හැඟවෙන්නේ අවසාන විමුක්තියයි.</p>
+                </div>
+
+                <div id="lang-en" class="content-section">
+                    <h2>1. Core Concept: The Lotus</h2>
+                    <p>The centerpiece of this lantern is a large, fully bloomed lotus flower. In Buddhism, the lotus is a profound and sacred symbol representing:</p>
+                    <ul>
+                        <li>How it originates in the mud but rises beautifully above the water surface, untouched by any impurities.</li>
+                        <li>Similarly, it depicts how the Buddha was born into this world but rose completely above all worldly sufferings, troubles, and defilements to achieve the ultimate supreme state.</li>
+                    </ul>
+
+                    <h2>2. Stages of Life through the Lantern Structure</h2>
+                    
+                    <h3>• Lower Section:</h3>
+                    <p>This part resembles the leaves and buds of the lotus. It showcases the early worldly life of the Buddha as Prince Siddhartha, representing his youth, connection to the material world, and foundational learnings. The buds symbolize the 'First Steps' of this great journey.</p>
+                    
+                    <h3>• Middle Section (The Great Lotus & Buddha Image):</h3>
+                    <p>This is the main core of the lantern. Appearing as a radiant blooming red lotus, it reflects the Buddha's Enlightenment and His divine teachings.</p>
+                    <p>The Buddha image symbolizes the light of supreme wisdom illuminating the darkness of the world. The open petals show the Dhamma uncovered to the universe and its deep realization.</p>
+                    
+                    <h3>• Top Section (Umbrella-like Structure):</h3>
+                    <p>This signifies the Parinirvana (passing away) of the Buddha, reflecting the supreme peace, serenity, and immortality bestowed upon the universe following His noble journey. It embodies ultimate liberation.</p>
+                </div>
+
+                <div id="lang-ta" class="content-section">
+                    <h2>1. அடிப்படை கருத்து: தாமரை</h2>
+                    <p>இந்த கூடின் மிக முக்கியமான பகுதி மலர்ந்த பெரிய தாமரை மலராகும். பௌத்த மதத்தில் தாமரை மலர் ஒரு உன்னதமான குறியீடாகும். அதன் பொருள்:</p>
+                    <ul>
+                        <li>சேற்றில் பிறந்தாலும், சேறு படாமல் தண்ணீருக்கு மேல் வந்து அழகாக மலரும் தன்மை.</li>
+                        <li>அவ்வாறே, புத்த பிரானும் இவ்வுலகில் பிறந்து, இங்குள்ள துக்கங்கள், கவலைைகள் மற்றும் கிளேசங்களிலிருந்து விடுபட்டு, உன்னத நிலையை அடைந்ததை இது காட்டுகிறது.</li>
+                    </ul>
+
+                    <h2>2. அமைப்பின் மூலம் வாழ்க்கையின் நிலைகள்</h2>
+                    
+                    <h3>• கீழ் பகுதி:</h3>
+                    <p>இப்பகுதி தாமரை மலரின் இலைகள் மற்றும் மொட்டுகள் போல் தோற்றமளிக்கிறது. இது புத்தரின் இல்லற வாழ்க்கையை, அதாவது முக்கியமாக சித்தார்த்த குமாரனாக கழித்த இளமைப் பருவம், உலகத்துடனான தொடர்பு மற்றும் ஆரம்பக் கல்வியைக் காட்டுகிறது. இங்குள்ள மொட்டுகள் 'முதல் படியாக' குறியீடாகும்.</p>
+                    
+                    <h3>• நடுப்பகுதி (பெரிய தாமரை மற்றும் புத்தர் உருவம்):</h3>
+                    <p>இது கூடின் மிக முக்கியமான பிரதான பகுதியாகும். மலர்ந்த சிவப்பு தாமரை போல் தோன்றும் இது, புத்தரின் ஞானம் மற்றும் அவரது போதனைகளைக் காட்டுகிறது.</p>
+                    <p>புத்தர் சிலை ஞானம் பெற்ற பின் உலகிற்கு ஒளியூட்டும் புத்த அறிவைக் குறிக்கிறது. மலர்ந்த இதழ்கள் புத்தர் உலகிற்கு வெளிப்படுத்திய தர்மத்தையும் அதன் ஆழமான புரிதலையும் காட்டுகின்றன.</p>
+                    
+                    <h3>• மேல் பகுதி (குடை போன்ற பகுதி):</h3>
+                    <p>இது புத்தரின் அதாவது அவரது போதனைக்குப் பின் உலகிற்கு கிடைத்த உன்னத அமைதியையும், அழியாமையையும் காட்டுகிறது. இது இறுதி விடுதலையைக் குறிக்கிறது.</p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="review-section">
+            <h3>Leave a Review / ඔබේ අදහස් අපට කියන්න</h3>
+            <div class="review-form" style="margin-top: 15px;">
+                <input type="text" id="reviewer-name" placeholder="Your Name / ඔබේ නම" required>
+                <textarea id="reviewer-comment" rows="3" placeholder="Type your comment here... / ඔබේ අදහස මෙතැන ලියන්න..." required></textarea>
+                <button id="submit-btn" onclick="addComment()">Submit Comment</button>
+            </div>
+            <div class="comments-list" id="comments-container">Loading reviews from Google Firebase...</div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p style="color: #ffcc00; font-style: italic;">Thank you for visiting our Rotating Vesak Lantern!</p>
+        <p style="color: #aaa; font-size: 0.85rem; margin-top: 5px;">&copy; 2026 Namunukula ICT Team.</p>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // Prevent scroll memory
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+        window.scrollTo(0, 0);
+
+        const audio = document.getElementById('bg-music');
+        const lanternVideo = document.getElementById('main-lantern-video');
+        let userActivatedMusic = false;
+
+        // 🔥 GOOGLE FIREBASE CLOUD DATABASE PLATFORM CONFIGURATION
+        const firebaseConfig = {
+            databaseURL: "https://vesak-lantern-default-rtdb.firebaseio.com/"
+        };
+        
+        // Initialize App
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        function enterWebsiteAndPlayMusic() {
+            window.scrollTo(0, 0);
+            audio.volume = 1.0;
+            audio.play().catch(err => console.log(err));
+            lanternVideo.play().catch(err => console.log(err));
+            
+            userActivatedMusic = true;
+            const overlay = document.getElementById('welcome-screen');
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 600);
+        }
+
+        document.addEventListener("visibilitychange", function() {
+            if (document.hidden) {
+                audio.pause();
+                lanternVideo.pause();
+            } else {
+                if (userActivatedMusic) {
+                    audio.play().catch(err => console.log(err));
+                    lanternVideo.play().catch(err => console.log(err));
+                }
+            }
+        });
+
+        function changeLang(lang) {
+            document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('lang-' + lang).classList.add('active');
+            if (window.event) window.event.currentTarget.classList.add('active');
+        }
+
+        // ⚡ REALTIME DATABASE LIVE STREAM (සජීවීව සර්වර් එකෙන් ඩේටා ලෝඩ් වීම)
+        function listenForComments() {
+            const container = document.getElementById('comments-container');
+            
+            database.ref('reviews').on('value', (snapshot) => {
+                const data = snapshot.val();
+                container.innerHTML = '';
+                
+                if (!data) {
+                    // Default Fallback Sample Comments
+                    container.innerHTML = `
+                        <div class="comment-card"><h5>ප්‍රභාත් කුමාර <span style="font-size:0.8rem; color:#888;">(2026/05/31)</span></h5><p>හරිම ලස්සන නිර්මාණයක්! තාක්ෂණය සහ බුදු දහමේ සංකල්ප මනාව ගලපා තිබෙනවා. සුභ පැතුම්!</p></div>
+                        <div class="comment-card"><h5>Santhush <span style="font-size:0.8rem; color:#888;">(2026/06/01)</span></h5><p>Amazing work by the ICT team. Beautifully presented meaning and clean design.</p></div>`;
+                    return;
+                }
+
+                // Reverse the array to show latest comment at the top
+                const commentsList = Object.values(data).reverse();
+                
+                commentsList.forEach(item => {
+                    const card = document.createElement('div'); 
+                    card.className = 'comment-card';
+                    card.innerHTML = `<h5>${escapeHtml(item.name)} <span style="font-size:0.8rem; color:#888;">(${item.date || ''})</span></h5><p>${escapeHtml(item.comment)}</p>`;
+                    container.appendChild(card);
+                });
+            }, (error) => {
+                console.error("Firebase fetch failed:", error);
+                container.innerHTML = `<p style="color: #ff9900;">Error sync with server. Please check connection.</p>`;
+            });
+        }
+
+        // 🚀 WRITE REVIEWS SECURELY (සැනෙකින් ගූගල් සර්වර් එකට සේව් කිරීම)
+        function addComment() {
+            const nameField = document.getElementById('reviewer-name');
+            const commentField = document.getElementById('reviewer-comment');
+            const submitBtn = document.getElementById('submit-btn');
+
+            const name = nameField.value.trim();
+            const comment = commentField.value.trim();
+            
+            if(!name || !comment) return alert('Please fill all fields / කරුණාකර නම සහ අදහස ඇතුලත් කරන්න!');
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'Saving securely...';
+
+            const today = new Date();
+            const formattedDate = today.getFullYear() + '/' + String(today.getMonth() + 1).padStart(2, '0') + '/' + String(today.getDate()).padStart(2, '0');
+
+            // Direct Realtime Data Push
+            database.ref('reviews').push({
+                name: name,
+                comment: comment,
+                date: formattedDate
+            }).then(() => {
+                nameField.value = '';
+                commentField.value = '';
+            }).catch((err) => {
+                console.error("Firebase write error:", err);
+                alert('Connection timeout. Failed to push review!');
+            }).finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerText = 'Submit Comment';
+            });
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        window.onload = function() {
+            window.scrollTo(0, 0);
+            listenForComments(); // Initialize database synchronization
+        };
+    </script>
+</body>
+</html>
