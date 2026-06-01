@@ -193,7 +193,7 @@
             border: 2px solid #ffcc00;
             box-shadow: 0 0 40px rgba(255, 204, 0, 0.6);
             object-fit: contain;
-            pointer-events: none; /* වීඩියෝව ක්ලික් කර නැවැත්වීම මුළුමනින්ම වළක්වා ඇත */
+            pointer-events: none;
         }
 
         /* Description Container */
@@ -321,22 +321,6 @@
             background: #555;
             cursor: not-allowed;
         }
-
-        .comments-list {
-            margin-top: 20px;
-            max-height: 350px;
-            overflow-y: auto;
-        }
-
-        .comment-card {
-            background: rgba(255,255,255,0.05);
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 10px;
-            border-left: 3px solid #ffcc00;
-        }
-
-        .comment-card h5 { color: #00ffff; margin-bottom: 3px; }
 
         footer { text-align: center; padding: 30px 20px; margin-top: 30px; background: rgba(13, 2, 20, 0.9); }
     </style>
@@ -467,7 +451,6 @@
                 <textarea id="reviewer-comment" rows="3" placeholder="Type your comment here... / ඔබේ අදහස මෙතැන ලියන්න..." required></textarea>
                 <button id="submit-btn" onclick="addComment()">Submit Comment</button>
             </div>
-            <div class="comments-list" id="comments-container">Loading reviews from Google Firebase...</div>
         </div>
 
     </div>
@@ -477,11 +460,9 @@
         <p style="color: #aaa; font-size: 0.85rem; margin-top: 5px;">&copy; 2026 Namunukula ICT Team.</p>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 
     <script>
-        // Prevent scroll memory
         if ('scrollRestoration' in history) {
             history.scrollRestoration = 'manual';
         }
@@ -490,15 +471,6 @@
         const audio = document.getElementById('bg-music');
         const lanternVideo = document.getElementById('main-lantern-video');
         let userActivatedMusic = false;
-
-        // 🔥 GOOGLE FIREBASE CLOUD DATABASE PLATFORM CONFIGURATION
-        const firebaseConfig = {
-            databaseURL: "https://vesak-lantern-default-rtdb.firebaseio.com/"
-        };
-        
-        // Initialize App
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
 
         function enterWebsiteAndPlayMusic() {
             window.scrollTo(0, 0);
@@ -533,38 +505,6 @@
             if (window.event) window.event.currentTarget.classList.add('active');
         }
 
-        // ⚡ REALTIME DATABASE LIVE STREAM (සජීවීව සර්වර් එකෙන් ඩේටා ලෝඩ් වීම)
-        function listenForComments() {
-            const container = document.getElementById('comments-container');
-            
-            database.ref('reviews').on('value', (snapshot) => {
-                const data = snapshot.val();
-                container.innerHTML = '';
-                
-                if (!data) {
-                    // Default Fallback Sample Comments
-                    container.innerHTML = `
-                        <div class="comment-card"><h5>ප්‍රභාත් කුමාර <span style="font-size:0.8rem; color:#888;">(2026/05/31)</span></h5><p>හරිම ලස්සන නිර්මාණයක්! තාක්ෂණය සහ බුදු දහමේ සංකල්ප මනාව ගලපා තිබෙනවා. සුභ පැතුම්!</p></div>
-                        <div class="comment-card"><h5>Santhush <span style="font-size:0.8rem; color:#888;">(2026/06/01)</span></h5><p>Amazing work by the ICT team. Beautifully presented meaning and clean design.</p></div>`;
-                    return;
-                }
-
-                // Reverse the array to show latest comment at the top
-                const commentsList = Object.values(data).reverse();
-                
-                commentsList.forEach(item => {
-                    const card = document.createElement('div'); 
-                    card.className = 'comment-card';
-                    card.innerHTML = `<h5>${escapeHtml(item.name)} <span style="font-size:0.8rem; color:#888;">(${item.date || ''})</span></h5><p>${escapeHtml(item.comment)}</p>`;
-                    container.appendChild(card);
-                });
-            }, (error) => {
-                console.error("Firebase fetch failed:", error);
-                container.innerHTML = `<p style="color: #ff9900;">Error sync with server. Please check connection.</p>`;
-            });
-        }
-
-        // 🚀 WRITE REVIEWS SECURELY (සැනෙකින් ගූගල් සර්වර් එකට සේව් කිරීම)
         function addComment() {
             const nameField = document.getElementById('reviewer-name');
             const commentField = document.getElementById('reviewer-comment');
@@ -576,35 +516,42 @@
             if(!name || !comment) return alert('Please fill all fields / කරුණාකර නම සහ අදහස ඇතුලත් කරන්න!');
 
             submitBtn.disabled = true;
-            submitBtn.innerText = 'Saving securely...';
+            submitBtn.innerText = 'Sending email notification...';
 
             const today = new Date();
             const formattedDate = today.getFullYear() + '/' + String(today.getMonth() + 1).padStart(2, '0') + '/' + String(today.getDate()).padStart(2, '0');
 
-            // Direct Realtime Data Push
-            database.ref('reviews').push({
+            // ⚡ 100% AUTOMATIC EMAILJS INTEGRATION
+            const serviceID = "service_qkx96hb"; 
+            const templateID = "template_qnqrvou";
+            const publicKey = "pi3afj9-0A-Zirb3n"; 
+            
+            emailjs.init(publicKey);
+            
+            const templateParams = {
                 name: name,
                 comment: comment,
                 date: formattedDate
-            }).then(() => {
+            };
+
+            emailjs.send(serviceID, templateID, templateParams)
+            .then(() => {
+                alert('ඔබේ අදහස සාර්ථකව ඊමේල් මඟින් අප වෙත ලැබුණා! ස්තූතියි. / Review submitted successfully via Email!');
                 nameField.value = '';
                 commentField.value = '';
-            }).catch((err) => {
-                console.error("Firebase write error:", err);
-                alert('Connection timeout. Failed to push review!');
-            }).finally(() => {
+            })
+            .catch(err => {
+                console.error("Email failed", err);
+                alert('Failed to send review! Please try again.');
+            })
+            .finally(() => {
                 submitBtn.disabled = false;
                 submitBtn.innerText = 'Submit Comment';
             });
         }
 
-        function escapeHtml(text) {
-            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        }
-
         window.onload = function() {
             window.scrollTo(0, 0);
-            listenForComments(); // Initialize database synchronization
         };
     </script>
 </body>
